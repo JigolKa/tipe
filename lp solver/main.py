@@ -75,17 +75,21 @@ def get_ans_value(x):
     for i in range(n*n):
         ans += x[i]*c[i]
     return ans
+EPS=1e-6
+
+def is_int(z):
+    return abs(z-round(z)) < EPS
 
 def is_int_solution(x):
-    return all(int(y) == y for y in x)
+    return all(is_int(y) for y in x)
 
 def nb_int(x):
-    return sum(int(y) == y for y in x)
+    return sum(is_int(y) for y in x)
 
 
 def brancher(A,b,x):
     ptr=0
-    while ptr<n*n and int(x[ptr])==x[ptr]:
+    while ptr<n*n and is_int(x[ptr]):
         ptr+=1
     assert(ptr!=n*n)
     ligne = [0.] *(n*n)
@@ -99,13 +103,15 @@ def brancher(A,b,x):
 
 def bnb(cA,cb, mini):
     # print("here",A,b)
-    # x=[]
-    # try:
-    x = solve_lp(c, G, h, cA, cb, solver="cvxopt")
-    print(nb_int(x))
-    # except:
+    x=[]
+    try:
+        x = solve_lp(c, G, h, cA, cb, solver="cvxopt")
+    except:
+        return mini
 
     val = get_ans_value(x)
+    if val >= mini:
+        return mini
     if is_int_solution(x):
         return val
     nA,b0,b1 = brancher(cA,cb,x)
