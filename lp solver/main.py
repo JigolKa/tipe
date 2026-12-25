@@ -2,7 +2,8 @@ import numpy as np
 from lpsolvers import solve_lp
 import typing
 from itertools import combinations
-
+import sys
+sys.setrecursionlimit(100)
 """
 On implémente la formulation DFJ du TSP
 """
@@ -14,7 +15,7 @@ def genere_sous_ensembles(n):
     for k in range(2,n-1):
         yield from combinations(range(n),k)
 
-def get_variables(mat: list[list[int]]):
+def get_variables(mat: list[list[float]]):
     c = np.array([x for xs in mat for x in xs]) # on minimise c^T x
     A = []
     # Première contrainte
@@ -78,30 +79,36 @@ def get_ans_value(x):
 def is_int_solution(x):
     return all(int(y) == y for y in x)
 
+def nb_int(x):
+    return sum(int(y) == y for y in x)
+
 
 def brancher(A,b,x):
     ptr=0
     while ptr<n*n and int(x[ptr])==x[ptr]:
         ptr+=1
+    assert(ptr!=n*n)
     ligne = [0.] *(n*n)
     ligne[ptr]=1.
-    newA = np.append(A,ligne)
+    newA = np.vstack([A,ligne])
+    # print(A,newA)
     b0 = np.append(b, 0.)
     b1 = np.append(b, 1.)
     return newA,b0,b1
     
 
-def bnb(A,b, mini):
-    print("here")
-    x=[]
+def bnb(cA,cb, mini):
+    # print("here",A,b)
+    # x=[]
     # try:
-    x = solve_lp(c, G, h, A, b, solver="cvxopt")
+    x = solve_lp(c, G, h, cA, cb, solver="cvxopt")
+    print(nb_int(x))
     # except:
 
     val = get_ans_value(x)
     if is_int_solution(x):
         return val
-    nA,b0,b1 = brancher(A,x)
+    nA,b0,b1 = brancher(cA,cb,x)
     mini=bnb(nA,b0,mini)
     mini=bnb(nA,b1,mini)
     return mini
