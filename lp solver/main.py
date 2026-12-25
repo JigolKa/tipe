@@ -69,7 +69,41 @@ def get_variables(mat: list[list[int]]):
 
 c,A,b,G,h = get_variables(mat)
 
-x = solve_lp(c, G, h, A, b, solver="cvxopt")  
-print(f"LP solution: {x=}")
-for i in range(n):
-    print(x[i*n:i*n+n])
+def get_ans_value(x):
+    ans = 0
+    for i in range(n*n):
+        ans += x[i]*c[i]
+    return ans
+
+def is_int_solution(x):
+    return all(int(y) == y for y in x)
+
+
+def brancher(A,b,x):
+    ptr=0
+    while ptr<n*n and int(x[ptr])==x[ptr]:
+        ptr+=1
+    ligne = [0.] *(n*n)
+    ligne[ptr]=1.
+    newA = np.append(A,ligne)
+    b0 = np.append(b, 0.)
+    b1 = np.append(b, 1.)
+    return newA,b0,b1
+    
+
+def bnb(A,b, mini):
+    print("here")
+    x=[]
+    # try:
+    x = solve_lp(c, G, h, A, b, solver="cvxopt")
+    # except:
+
+    val = get_ans_value(x)
+    if is_int_solution(x):
+        return val
+    nA,b0,b1 = brancher(A,x)
+    mini=bnb(nA,b0,mini)
+    mini=bnb(nA,b1,mini)
+    return mini
+
+print(bnb(A,b,float("inf")))
