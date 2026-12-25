@@ -48,7 +48,7 @@ def get_variables(mat: list[list[int]]):
     h = []
     for Q in genere_sous_ensembles(n):
         res = [0.]*(n*n)
-        h.append(len(Q)*1.)
+        h.append(len(Q)*1. - 1.)
         for i in Q:
             for j in Q:
                 if i!=j:
